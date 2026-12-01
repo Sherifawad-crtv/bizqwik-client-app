@@ -94,7 +94,7 @@ test("quick actions open the action itself, right on Home", async ({ page }) => 
   await expect(book.getByRole("button", { name: /Sunrise HIIT/ })).toBeVisible();
   await expect(book.getByRole("button", { name: /Power Yoga/ })).toHaveCount(0); // already booked
   await book.getByRole("button", { name: /Boxing/ }).click();
-  await expect(page.getByRole("dialog", { name: "Boxing" })).toContainText("Pay from wallet");
+  await expect(page.getByRole("dialog", { name: "Boxing" })).toContainText("from wallet");
   await page.mouse.click(200, 30); // tap outside to dismiss
   await expect(page.getByRole("dialog", { name: "Boxing" })).toHaveCount(0);
 

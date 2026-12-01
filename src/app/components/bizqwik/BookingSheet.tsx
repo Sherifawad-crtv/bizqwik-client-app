@@ -152,7 +152,7 @@ function PaidBookingSheet({ cls, plan, walletBalance, onClose, onBooked }: { cls
                 {showDropIn && (
                   <div className={covered && plan ? "mt-4" : ""}>
                     <div className="flex items-baseline justify-between mb-3">
-                      <Kicker>Drop-in</Kicker>
+                      <Kicker>Total</Kicker>
                       <div className="font-display text-[20px] text-[var(--bq-text-primary)]">{free ? "Free" : egp(cls.price)}</div>
                     </div>
                     {plan && !covered && <SheetSub>Your {plan.name} doesn't include this class, so it's paid per visit.</SheetSub>}
@@ -160,14 +160,22 @@ function PaidBookingSheet({ cls, plan, walletBalance, onClose, onBooked }: { cls
                       <Button fullWidth size="lg" disabled={busy} onClick={() => dropIn("desk")}>
                         {busy ? "Booking…" : "Book class"}
                       </Button>
-                    ) : (
+                    ) : canWallet ? (
                       <>
-                        <Button variant={covered ? "secondary" : "primary"} fullWidth size="lg" disabled={busy || !canWallet} onClick={() => dropIn("wallet")}>
-                          Pay from wallet · {canWallet ? egp(walletBalance) : "not enough"}
+                        {/* One main action that says what will happen; the other way to pay sits quietly under it. */}
+                        <Button variant={covered ? "secondary" : "primary"} fullWidth size="lg" disabled={busy} onClick={() => dropIn("wallet")}>
+                          {busy ? "Booking…" : `Book · pay ${egp(cls.price)} from wallet`}
                         </Button>
                         <Button variant="quiet" fullWidth style={{ marginTop: 8 }} disabled={busy} onClick={() => dropIn("desk")}>
-                          Reserve &amp; pay at the desk
+                          Reserve &amp; pay at the desk instead
                         </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button variant={covered ? "secondary" : "primary"} fullWidth size="lg" disabled={busy} onClick={() => dropIn("desk")}>
+                          {busy ? "Booking…" : "Reserve · pay at the desk"}
+                        </Button>
+                        <SheetSub>Your wallet has {egp(walletBalance)}. Top up at the desk to pay from the app next time.</SheetSub>
                       </>
                     )}
                   </div>

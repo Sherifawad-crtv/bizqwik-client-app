@@ -146,6 +146,21 @@ function App() {
     api.home().then(applyHome).catch(failHome);
   };
 
+  // "Book again" on a past booking: open the next session of the same class (or say there isn't one yet).
+  const rebook = useCallback(
+    async (title: string) => {
+      try {
+        const { classes } = await api.classes();
+        const next = classes.find((c) => c.title === title && !c.booked && Date.parse(c.startsAt) > Date.now());
+        if (next) setBooking(next);
+        else feedback.info(`No upcoming ${title}`, "There's no session of this class on the schedule yet. Check back soon.");
+      } catch (e) {
+        feedback.error("Couldn't open the schedule", e instanceof Error ? e.message : "Please try again.");
+      }
+    },
+    [feedback],
+  );
+
   const refreshUnread = useCallback(() => {
     api.notifications().then((r) => setUnread(r.unread)).catch(() => {});
   }, []);
@@ -379,7 +394,7 @@ function App() {
 
       {step === "schedule" && <ScheduleScreen {...bell} />}
 
-      {step === "bookings" && <MyBookings key={changes} onBrowse={() => setQuick("book")} />}
+      {step === "bookings" && <MyBookings key={changes} onBrowse={() => setQuick("book")} onRebook={rebook} />}
 
       {step === "prices" && <PricesScreen {...bell} />}
 

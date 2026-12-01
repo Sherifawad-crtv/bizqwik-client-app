@@ -4,6 +4,7 @@ import { Calendar as CalendarIcon, X, CalendarPlus } from "./solar";
 import { ConfirmSheet } from "./Sheet";
 import { defaultClassImage } from "../../../lib/plans";
 import { api, type Booking } from "../../../lib/api";
+import { addClassToCalendar } from "../../../lib/ics";
 
 const ATT_LABEL: Record<string, { label: string; cls: string }> = {
   booked: { label: "Booked", cls: "bg-[var(--bq-primary)]/10 text-[var(--bq-primary-readable)]" },
@@ -21,7 +22,7 @@ function whenLabel(iso: string | null): string {
   return `${date} · ${((h + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")} ${am ? "AM" : "PM"}`;
 }
 
-export function MyBookings({ onBrowse }: { onBrowse?: () => void } = {}) {
+export function MyBookings({ onBrowse, onRebook }: { onBrowse?: () => void; onRebook?: (title: string) => void } = {}) {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +59,7 @@ export function MyBookings({ onBrowse }: { onBrowse?: () => void } = {}) {
       <div className="px-6 flex flex-col gap-3">
         {upcoming.map((b) => <Row key={b.id} b={b} onCancel={() => setCancelling(b)} />)}
         {past.length > 0 && <div className="text-[var(--bq-text-tertiary)] text-xs mt-4 mb-1 uppercase tracking-wide">Past</div>}
-        {past.map((b) => <Row key={b.id} b={b} />)}
+        {past.map((b) => <Row key={b.id} b={b} onRebook={onRebook && b.classTitle ? () => onRebook(b.classTitle!) : undefined} />)}
       </div>
 
       <ConfirmSheet
@@ -93,7 +94,7 @@ export function MyBookings({ onBrowse }: { onBrowse?: () => void } = {}) {
   );
 }
 
-function Row({ b, onCancel }: { b: Booking; onCancel?: () => void }) {
+function Row({ b, onCancel, onRebook }: { b: Booking; onCancel?: () => void; onRebook?: () => void }) {
   const att = ATT_LABEL[b.attendance] ?? ATT_LABEL.booked;
   return (
     <div className="p-4 rounded-[1.25rem] border border-[var(--bq-neutral-dark)]">
@@ -113,8 +114,20 @@ function Row({ b, onCancel }: { b: Booking; onCancel?: () => void }) {
         <span className={`flex-none text-xs px-2.5 py-1 rounded-full ${att.cls}`}>{att.label}</span>
       </div>
       {onCancel && (
-        <button onClick={onCancel} className="mt-3 w-full h-10 rounded-[1rem] bg-[var(--bq-neutral)] text-[var(--bq-text-secondary)] text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform">
-          <X className="w-4 h-4" /> Cancel booking
+        <div className="mt-3 flex gap-2">
+          {b.classStartsAt && (
+            <button onClick={() => addClassToCalendar(b.classTitle ?? "Class", b.classStartsAt!)} className="flex-1 h-10 rounded-[1rem] bg-[var(--bq-neutral)] text-[var(--bq-text-secondary)] text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform">
+              <CalendarIcon className="w-4 h-4" /> Add to calendar
+            </button>
+          )}
+          <button onClick={onCancel} className="flex-1 h-10 rounded-[1rem] bg-[var(--bq-neutral)] text-[var(--bq-text-secondary)] text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform">
+            <X className="w-4 h-4" /> Cancel booking
+          </button>
+        </div>
+      )}
+      {onRebook && (
+        <button onClick={onRebook} className="mt-3 w-full h-10 rounded-[1rem] bg-[var(--bq-neutral)] text-[var(--bq-text-secondary)] text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform">
+          <CalendarPlus className="w-4 h-4" /> Book again
         </button>
       )}
     </div>

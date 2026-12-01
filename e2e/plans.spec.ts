@@ -56,7 +56,7 @@ test("member: a drop-in while a plan is running asks first, then charges", async
 
   await page.getByRole("button", { name: /Morning HIIT/ }).click();
   await expect(page.getByText("Your Yoga · Monthly doesn't include this class, so it's paid per visit.")).toBeVisible();
-  await page.getByRole("button", { name: /Pay from wallet/ }).click();
+  await page.getByRole("button", { name: /from wallet/ }).click();
 
   await expect(page.getByRole("dialog", { name: "You still have a plan running" })).toBeVisible();
   await expect(page.getByText("You still have a plan running")).toBeVisible();

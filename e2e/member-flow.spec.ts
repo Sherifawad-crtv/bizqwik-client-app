@@ -32,8 +32,8 @@ test("member: intro -> sign in -> home -> book -> bookings -> wallet", async ({ 
   const card = page.getByRole("button", { name: /Morning HIIT/ });
   await expect(card.getByTestId("going")).toHaveText(/AK.*MS.*LH.*\+4/);
   await card.click();
-  await expect(page.getByText("Pay from wallet")).toBeVisible();
-  await page.getByRole("button", { name: /Pay from wallet/ }).click();
+  await expect(page.getByText(/pay .* from wallet/)).toBeVisible();
+  await page.getByRole("button", { name: /from wallet/ }).click();
   const done = page.getByTestId("sheet-success");
   await expect(done).toContainText("You're booked!");
   await expect(done).toContainText(/paid from your wallet/i);
