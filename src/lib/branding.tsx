@@ -149,9 +149,10 @@ function applyTheme(b: Branding) {
   document.title = name;
   setMeta("apple-mobile-web-app-title", name, "name");
 
-  const icon = b.branding.iconUrl;
+  // The demo gym has no icon of its own saved yet: its preview shows the Bizqwik "B" on the home screen.
+  const icon = b.branding.iconUrl || (b.org.slug === "demo" ? `${window.location.origin}/demo-icon-512.png` : undefined);
   if (icon) {
-    setLink("apple-touch-icon", icon);
+    setLink("apple-touch-icon", b.branding.iconUrl ? icon : `${window.location.origin}/demo-icon-180.png`);
     setLink("icon", icon);
   }
 
